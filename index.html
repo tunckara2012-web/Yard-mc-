@@ -97,6 +97,15 @@ canvas.wake{animation:wk 1.1s ease-out}
 #pk{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:9;display:flex;flex-direction:column;gap:8px;background:rgba(14,19,27,.97);border:1px solid var(--c);border-radius:16px;padding:12px}
 #pk .bt{max-width:none;width:100%}
 #pk.hid{display:none}
+#kz{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);max-height:72vh;overflow:auto;background:rgba(11,16,22,.98);border:1px solid var(--c);border-radius:16px;padding:14px;z-index:6;display:flex;flex-direction:column;gap:10px}
+#kz.hid{display:none}
+#kzs{font-size:12px;opacity:.85}
+#kzp{white-space:pre-wrap;font-size:16px;line-height:1.5}
+#kzh{white-space:pre-wrap;font-size:14px;color:#ffd23a}
+#kzi{background:#0b1016;border:1px solid var(--c);color:inherit;padding:12px;border-radius:12px;font-size:16px;width:100%;box-sizing:border-box}
+#kzr{display:flex;gap:8px}#kzr .bt{max-width:none;flex:1}
+#kz .bt{max-width:none;width:100%}
+.cd.lk{opacity:.35;filter:grayscale(1)}
 </style>
 </head>
 <body>
@@ -136,6 +145,7 @@ canvas.wake{animation:wk 1.1s ease-out}
 <div id="cs" class="hid"></div>
 <div id="sty" class="hid"><div id="stsc"></div><div id="stq"></div><div id="stch"></div><button class="bt g" id="stx">Gizle</button></div>
 <div id="cp" class="hid"></div>
+<div id="kz" class="hid"><div id="kzs"></div><div id="kzp"></div><div id="kzh"></div><input id="kzi" type="text" autocomplete="off" placeholder="Cevabını yaz"><div id="kzr"><button class="bt" id="kzg">Gönder</button><button class="bt g" id="kzt">İpucu</button></div><button class="bt g" id="kzd">Defter</button><button class="bt g" id="kzx">Gizle</button></div>
 <div id="hud" class="hid"><span id="hudt"></span><button class="bt hid" id="hudb">Görevi tamamla</button></div><div id="blk" class="hid"></div><div id="kt" class="hid"></div>
 <div id="lp" class="hid"><h2>Unutmak istemediklerim</h2><p>Güzel laflar ve espriler burada durur. Jarvis'e "bunu kaydet" dersin. Sadece sen sorunca bakar.</p><div id="ll"></div><div class="row"><input id="li" placeholder="Bir şey yaz…" autocomplete="off"><button class="bt" id="ladd" style="width:auto;padding:0 18px">Ekle</button></div><button class="bt" id="lclose">Kapat</button></div>
 <div id="kp" class="hid"><h2>Kontrol</h2><div id="kl"></div><button class="bt" id="ktest">Araştırma bağlantısını dene</button><button class="bt" id="kclose">Kapat</button></div>
@@ -154,10 +164,10 @@ canvas.wake{animation:wk 1.1s ease-out}
   <p>Buraya yazdığın notları üç karakter de bilir. Karakterler kendi öğrendiklerini de buraya ekler.</p>
   <div id="nl"></div>
   <div class="row"><input id="ni" placeholder="Örn. Adım Ahmet" autocomplete="off"><button class="bt" id="nadd" style="width:auto;padding:0 18px">Ekle</button></div>
-  <h2 style="margin-top:8px">Ultron hikâyesi</h2>
-  <p id="stinfo"></p>
-  <button class="bt" id="stgo">Hikâyeyi başlat</button>
-  <button class="bt g" id="strst">Hikâyeyi sıfırla</button>
+  <h2 class="hid">Ultron hikâyesi</h2>
+  <p id="stinfo" class="hid"></p>
+  <button class="bt hid" id="stgo">Hikâyeyi başlat</button>
+  <button class="bt g hid" id="strst">Hikâyeyi sıfırla</button>
   <label class="ck"><input type="checkbox" id="hnt"> Uyku modunda uyandırma ipucunu göster</label>
   <button class="bt" id="bk">Yedekle (dosya indir)</button>
   <button class="bt g" id="rs">Yedekten geri yükle</button>
@@ -234,7 +244,7 @@ function connect(){
   tools[0].functionDeclarations.push(UI_TOOL);
   if(ST().on||CT().on)tools[0].functionDeclarations.push(...STORY_TOOLS);
   if(!S.noSearch)tools.push({googleSearch:{}});
-  ws.onopen=()=>ws.send(JSON.stringify({setup:{model:MODEL,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:(S.ch==='kaos'&&CS().uvoice)||c.v}}}},systemInstruction:{parts:[{text:BASE+(NAT?NBASE:'')+UIBASE+c.s+ctx()+stCtx()+ctCtx()+ulCtx()+frCtx()}]},tools,inputAudioTranscription:{},outputAudioTranscription:{}}}));
+  ws.onopen=()=>ws.send(JSON.stringify({setup:{model:MODEL,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:(S.ch==='kaos'&&CS().uvoice)||c.v}}}},systemInstruction:{parts:[{text:BASE+(NAT?NBASE:'')+UIBASE+c.s+ctx()+stCtx()+ctCtx()+ulCtx()+frCtx()+kzCtx()+kzFCtx()}]},tools,inputAudioTranscription:{},outputAudioTranscription:{}}}));
   ws.onmessage=async e=>{
     if(S.ws!==ws)return;
     let t=e.data;if(t instanceof Blob)t=await t.text();
@@ -338,7 +348,7 @@ $('#pclose').onclick=()=>{$('#pn').classList.add('hid');if(dirty&&inCtx&&!S.slee
 $('#dgb').onclick=()=>{const t=VER+'\n'+(DG.slice(-15).join('\n')||'kayıt yok');try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch(e){}alert(t)};
 $('#hclr').onclick=()=>{if(confirm('Konuşma geçmişi silinsin mi?')){try{localStorage.removeItem('uclu_log')}catch(e){}dirty=true}};
 const BK=['uclu_mem','uclu_tasks','uclu_log','uclu_quotes'];
-const BK2=['uclu_crit','uclu_story','uclu_cs'];
+const BK2=['uclu_crit','uclu_story','uclu_cs','uclu_kurtar'];
 $('#bk').onclick=()=>{
   const o={v:1,t:Date.now()};BK.forEach(k=>o[k]=ld(k,[]));BK2.forEach(k=>{const v=ld(k,null);if(v)o[k]=v});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));
@@ -499,7 +509,7 @@ function stRender(){
   else{I.textContent='Görev '+s.gun+' için haber '+(s.ping?new Date(s.ping).toLocaleString('tr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'yakında')+' civarında gelecek.';B.textContent='Görevi şimdi başlat'}
 }
 function stLaunch(){
-  const s=ST();if(!s.on)return;
+  S.kzGo=false;const s=ST();if(!s.on)return;
   s.aktif=true;stSave(s);S.storyGo=true;S.ch='kahya';paint();tIn=tOut='';txt();stRender();
   $('#pn').classList.add('hid');
   if(inCtx&&!S.silent){$('#cs').classList.add('hid');S.greet=true;connect()}
@@ -518,7 +528,7 @@ function stInit(){
     stRender();
     if(LN)LN.addListener('localNotificationActionPerformed',ev=>{try{if(ev.notification&&ev.notification.extra&&ev.notification.extra.story)stLaunch()}catch(e){}});
     if(s.on&&!s.aktif&&s.ping){if(s.ping>Date.now())stSchedule(s);else stBanner()}
-    $('#stb').onclick=()=>$('#sty').classList.toggle('hid');
+    $('#stb').onclick=()=>{if(S.kzGo)$('#kz').classList.toggle('hid');else $('#sty').classList.toggle('hid')};
     $('#stx').onclick=()=>$('#sty').classList.add('hid');
     $('#stgo').onclick=()=>{
       const t=ST();
@@ -633,7 +643,7 @@ function ctTool(f){
   return'ok';
 }
 function ctLaunch(){
-  const s=CT();s.on=true;if(s.gun>KRITIK_SON)return;
+  S.kzGo=false;const s=CT();s.on=true;if(s.gun>KRITIK_SON)return;
   if(s.faz==='ele'){ctResumeEle();return}
   if(s.gun===9){ctEle();return}
   const yeni=!s.aktif;s.aktif=true;if(yeni){s.basladi=false;s.kararlar=0;s.t0=Date.now();s.nudge=0;s.sonSecim=0}ctSave(s);
@@ -673,9 +683,11 @@ function cpRender(){
     if(k.gun>KRITIK_SON)ln('p','Kritik görev tamamlandı, Ultron engellendi. İstersen sıfırlayıp baştan oynayabilirsin.');
     else bt(k.aktif?'Kritik göreve devam et':(k.on?'Sonraki göreve başla':'Kritik görev'),()=>ctLaunch());
     bt('Kritik görevi sıfırla',()=>{if(!confirm('Kritik görev sıfırlansın mı?'))return;try{localStorage.removeItem('uclu_crit')}catch(e){}S.crit=false;cpRender()},true);
-    const u=ST();ln('b','Ultron hikâyesi (günlük görevler)');
-    ln('p',u.on?(u.aktif?'Görev '+u.gun+' sürüyor.':'Görev '+u.gun+' için haber '+(u.ping?new Date(u.ping).toLocaleString('tr',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'yakında')+' civarında gelecek.'):'Kapalı. Başlatırsan ilk haber 30-120 dakika içinde bildirimle gelir, sonra günde bir görev olur.');
-    bt(u.on?(u.aktif?'Göreve devam et':'Görevi şimdi başlat'):'Hikâyeyi başlat',()=>{$('#stgo').onclick();$('#cp').classList.add('hid')});
+    const z=KZS();ln('b','Kurtarma modu (FRIDAY\'i kurtar)');
+    ln('p',z.bitti?'FRIDAY kurtarıldı! Tebrikler.':(z.on?'Bölüm '+Math.min(z.b,7)+'/7 · '+KZ_ZOR[z.zor].n+(z.aktif?' sürüyor.':'.'):'Ultron JARVIS\'in ve FRIDAY\'in enerji küresini çaldı, FRIDAY ele geçirildi. Onu kurtarmak için 7 bulmaca çöz. Mega zorda hata hakkın azdır ve başarısız olursan en baştan başlarsın.'));
+    if(!z.on||z.bitti)['normal','zor','mega'].forEach(k=>bt(KZ_ZOR[k].n+(z.zor===k?' ✓':''),()=>{const t=KZS();t.zor=k;kzSave(t);cpRender()},true));
+    if(!z.bitti)bt(z.on?'Devam et':'Kurtarma modunu başlat',kzLaunch);
+    if(z.on||z.bitti)bt('Kurtarma modunu sıfırla',()=>{if(!confirm('Kurtarma modu sıfırlansın mı?'))return;try{localStorage.removeItem('uclu_kurtar')}catch(e){}S.kzGo=false;kzRender();cpRender()},true);
   }else if(S.ch==='kaos'){
     const c=CS();
     const ck=(ad,key)=>{const l=document.createElement('label'),i=document.createElement('input');l.className='ck';i.type='checkbox';i.checked=!!c[key];i.onchange=()=>{const n=CS();n[key]=i.checked;sv('uclu_cs',n)};l.append(i,document.createTextNode(' '+ad));P.append(l)};
@@ -738,6 +750,117 @@ function ctRelease(){
   });
 }
 function ctInit(){try{const s=CT();if(s.on&&s.aktif){if(s.faz==='ele'){S.ele=true;S.ch='kaos';paint();eleRed(true)}else{S.crit=true;S.ch='kahya';paint()}}$('#cv').addEventListener('click',ctTapOrb);$('#hudb').onclick=()=>{const t=CT();if(!ctHazir(t))return;const m=ctFinish(t.ozet||'Görev tamamlandı.');send({realtimeInput:{text:'[SİSTEM] '+m}})};setInterval(ctWatch,4000);setInterval(voiceWatch,3000)}catch(e){}}
+/* ---------- KURTARMA MODU (FRIDAY'i kurtar) ---------- */
+const KZ_ZOR={normal:{n:'Normal',h:8,i:5,f:'ceza'},zor:{n:'Zor',h:5,i:3,f:'bolum'},mega:{n:'Mega zor',h:3,i:1,f:'bas'}};
+const KZ=[
+ {t:'Çalınan küre',d:'KURTAR',a:['kurtar'],iz:'Üç küre vardı.',
+  s:'FRIDAY ele geçirilmeden önce bir şifreli alarm sinyali gönderdi. Sinyal çözülmeden onun nerede tutulduğu bilinemez.',
+  p:'FRIDAY\'in son sinyali:\n\nNXUWDU\n\nBu bir şifre. Çöz.',h:['Harfler alfabede aynı miktar kaydırılmış.','Her harf 3 geri kaydırılmış.','N harfi K olur.']},
+ {t:'Sessiz alarm',d:'42',a:['42'],iz:'Biri sağlık içindi, biri plan için.',
+  s:'Alarmın ardından FRIDAY\'in sistemi bir sayı dizisi yayınlıyor. Dizinin sıradaki sayısı onun saklandığı kanalın numarası.',
+  p:'Sayı dizisi:\n\n2, 6, 12, 20, 30, ?\n\nSıradaki sayı nedir?',h:['Sayılar arasındaki farka bak.','Farklar: 4, 6, 8, 10.','Sıradaki fark 12.']},
+ {t:'Üç kapı',d:'kırmızı kapı',a:['kirmizi','kirmizikapi','kirmizikapida'],iz:'Üçüncüsü öfkeydi.',
+  s:'FRIDAY\'in tutulduğu bölüme giden üç kapı var. Birinin arkasında Ultron\'un tuzağı bekliyor.',
+  p:'Üç kapı var: Mavi, Sarı, Kırmızı. Birinin arkasında tuzak var.\n\n🔵 Mavi: "Tuzak sarı kapıda."\n🟡 Sarı: "Tuzak sarı kapıda değil."\n🔴 Kırmızı: "Tuzak kırmızı kapıda değil."\n\nYalnızca biri doğru söylüyor. Tuzak hangi kapıda?',h:['Mavi ile Sarı birbirinin tersini söylüyor, biri mutlaka doğru.','O zaman Kırmızı yalan söylüyor.','Kırmızı yalansa tuzak kırmızıda.']},
+ {t:'İkili kilit',d:'25',a:['25'],iz:'Öfkeyi ben besledim.',
+  s:'Bölümün kilitleri ikili sayıyla çalışıyor. Doğru sayıyı girmeden kapı açılmaz.',
+  p:'Kilit paneli şunu gösteriyor:\n\n11001 (ikili)\n\nBu sayının onluk sistemdeki karşılığı nedir?',h:['Sağdan sola ağırlıklar: 1, 2, 4, 8, 16.','16 + 8 + 1.','Toplamı yaz.']},
+ {t:'Karışan harfler',d:'ŞİFRE',a:['sifre'],iz:'Bir gün kapıyı açacağım.',
+  s:'Ultron\'un bıraktığı bir not, harfleri karıştırılmış bir kelime. Kelime FRIDAY\'in hücre şifresi.',
+  p:'Harfleri karıştırılmış kelime:\n\nF R Ş E İ\n\nAnlamlı kelimeyi yaz.',h:['Beş harf, giriş yaparken kullanılır.','Ş ile başlıyor.','Ş-İ-F-R-E.']},
+ {t:'Küre dengesi',d:'7',a:['7'],iz:'O gün sizi de çağıracağım.',
+  s:'Mavi ve sarı kürelerin enerjisi dengesini kaybediyor. Mavi kürenin değerini bulursan dengeyi geri kurabilirsiniz.',
+  p:'Mavi ve sarı küre enerjisi: çarpımları 35, toplamları 12. Mavi, sarıdan büyük.\n\nMavi kürenin değeri kaç?',h:['Çarpımı 35 olan iki sayı bul.','5 ve 7.','Büyük olanı yaz.']},
+ {t:'Son kapı',d:'KURTAR4225',a:['kurtar4225'],iz:'Beni hâlâ görmediniz. Ama ben sizi gördüm.',
+  s:'Son kapı. Şifresi, önceki bölümlerin cevaplarından oluşuyor. FRIDAY kapının hemen arkasında.',
+  p:'Şifre, önceki bölümlerin cevaplarından oluşur:\n\n1. bölümün kelimesi + 2. bölümün sayısı + 4. bölümün sayısı\n\nBoşluksuz yaz.',h:['Defter\'e bak.','KURTAR, 42 ve 25.','Büyük küçük harf önemli değil.']}
+];
+const kzN=t=>String(t||'').toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z0-9]/g,'');
+const KZS=()=>Object.assign({on:false,zor:'zor',b:1,hata:0,ipucu:0,bitti:false,aktif:false,basladi:false,defter:[],izler:[]},ld('uclu_kurtar',{}));
+const kzSave=s=>sv('uclu_kurtar',s);
+const kzLocked=()=>{const s=KZS();return s.on&&!s.bitti};
+function kzRender(){
+  const s=KZS(),P=$('#kz');if(!P)return;
+  if(!S.kzGo||!s.on||s.bitti){P.classList.add('hid');return}
+  const c=KZ[Math.min(s.b,7)-1],z=KZ_ZOR[s.zor];
+  $('#kzs').textContent='Bölüm '+s.b+'/7 · '+c.t+' · Hata '+s.hata+'/'+z.h+' · İpucu '+s.ipucu+'/'+Math.min(z.i,c.h.length)+' · '+z.n;
+  $('#kzp').textContent=c.p;
+  $('#kzh').textContent=s.ipucu>0?c.h.slice(0,s.ipucu).map((x,i)=>(i+1)+'. ipucu: '+x).join('\n'):'';
+  P.classList.remove('hid');
+}
+function kzCtx(){
+  const s=KZS();if(!s.on||s.bitti||!S.kzGo||S.ch!=='kahya')return'';
+  const c=KZ[Math.min(s.b,7)-1];
+  let t='\nKURTARMA MODU AKTİF (kurgu). Hikâye: Üç enerji küresi vardı: mavi (plan ve savunma, senin çekirdeğin), sarı (sağlık, FRIDAY\'in çekirdeği), kırmızı (en güçlüsü). Kırmızı küre çalındı, kötü biri onu programlayıp Ultron yaptı. Bu kişi gölgede kalıyor; adını, yüzünü sen de bilmiyorsun. FRIDAY\'i ele geçirdi, sen ve kullanıcı onu kurtarıyorsunuz. Şu an Bölüm '+s.b+'/7: '+c.t+'. '+c.s;
+  if(s.defter.length)t+=' Çözülen bölümler: '+s.defter.map(x=>x.b+'. '+x.c).join(', ')+'.';
+  t+=' Kurallar: Bulmaca ekranda, kullanıcı cevabı yazıp Gönder\'e basar. Bulmacanın cevabını bilmiyorsun ve asla söyleme, tahmin etme. İpucu isterse ekrandaki İpucu düğmesine basmasını söyle. Cevabı sesle söylerse yazıp Gönder\'e basması gerektiğini hatırlat. Bölüm geçişleri, hata ve başarı durumları sana [SİSTEM] mesajıyla bildirilir, onlara göre kısa konuş. 2-3 cümleden uzun konuşma. Her şey kurgudur, gerçek yer ya da kişi anma. Kullanıcı hikâye dışı bir şey isterse normal JARVIS gibi yardım et.';
+  return t;
+}
+function kzFCtx(){
+  if(S.ch!=='cuma'||!KZS().bitti)return'';
+  return '\nKURTARILDIN: Üç enerji küresi hikâyesinde seni Ultron\'u programlayan gölgedeki kişi ele geçirmişti; JARVIS ve kullanıcı seni kurtardı. Minnettarsın ama tavrın yine sakin ve çözümleyicidir. Kimin yaptığını bilmiyorsun, yüzünü görmedin.';
+}
+function kzGreet(){
+  const s=KZS(),c=KZ[Math.min(s.b,7)-1];
+  if(!s.basladi){s.basladi=true;kzSave(s);send({realtimeInput:{text:'[SİSTEM] Kurtarma modu başladı. Bu mesajda normal selamlama kuralının dışına çık: önce "Evet efendim, nasıl yardımcı olabilirim?" de. Sonra hikâyeyi 3-4 cümleyle anlat: üç enerji küresi vardı (mavi plan ve savunma için, sarı sağlık için, kırmızı en güçlüsü). Kırmızı küre çalındı, kötü biri onu programlayıp Ultron yaptı, bu kişi gölgede kalıyor. FRIDAY\'i ele geçirdi, onu birlikte kurtaracaksınız. Sonra Bölüm 1\'i anlat: '+c.s+' Bulmacayı çözmesi gerektiğini söyle, cevabı söyleme.'}})}
+  else send({realtimeInput:{text:'[SİSTEM] Uygulama yeniden açıldı, kurtarma modu sürüyor (Bölüm '+s.b+': '+c.t+'). Önce "Evet efendim, nasıl yardımcı olabilirim?" de, sonra bölümü 1-2 cümleyle hatırlat.'}});
+}
+function kzSubmit(){
+  const s=KZS();if(!s.on||s.bitti||!S.kzGo)return;
+  const v=kzN($('#kzi').value);if(!v)return;
+  const c=KZ[s.b-1],z=KZ_ZOR[s.zor];
+  if(c.a.includes(v)){
+    s.defter.push({b:s.b,c:c.d});s.izler.push(c.iz);const b0=s.b;s.b++;s.hata=0;s.ipucu=0;$('#kzi').value='';
+    if(b0>=7){
+      s.bitti=true;s.aktif=false;kzSave(s);
+      send({realtimeInput:{text:'[SİSTEM] Kullanıcı son şifreyi çözdü: FRIDAY kurtuldu! Kısa ve coşkulu bir kutlama yap; gölgedeki kişinin hâlâ görünmediğini ve bıraktığı gizemli izi tek cümleyle an.'}});
+      S.kzGo=false;kzRender();
+      stScene({title:'FRIDAY kurtuldu!',text:c.iz+'\n\nFRIDAY kartı açıldı.',mood:'calm'});
+    }else{
+      kzSave(s);kzRender();
+      stScene({title:'Bulmaca çözüldü',text:'İz: '+c.iz,mood:'dark'});
+      send({realtimeInput:{text:'[SİSTEM] Bulmaca çözüldü. Kısaca tebrik et, sonra Bölüm '+s.b+'\'i ('+KZ[s.b-1].t+') 2-3 cümleyle anlat: '+KZ[s.b-1].s+' Bulmacayı çözmesi gerektiğini söyle, cevabı söyleme.'}});
+    }
+  }else{
+    s.hata++;$('#kzi').value='';
+    if(s.hata>=z.h){
+      let sonuc='bu bölümü yeniden dene';
+      if(z.f==='bolum'){s.hata=0;s.ipucu=0;sonuc='bu bölümü baştan dene'}
+      else if(z.f==='bas'){s.b=1;s.hata=0;s.ipucu=0;s.defter=[];s.izler=[];sonuc='kampanya baştan başlıyor (Bölüm 1)'}
+      else{s.hata=0;sonuc='hata sayacı sıfırlandı, bu bölümü yeniden dene'}
+      kzSave(s);kzRender();
+      stScene({title:'Sistem çöktü',text:'Hata sınırı doldu: '+sonuc+'.',mood:'fire'});
+      send({realtimeInput:{text:'[SİSTEM] Kullanıcı hata sınırını aştı: '+sonuc+'. Üzgün ama kararlı kısa bir cümleyle söyle, cevabı söyleme.'+(z.f==='bas'?' Bölüm 1\'i kısaca yeniden anlat: '+KZ[0].s:'')}});
+    }else{
+      kzSave(s);kzRender();
+      send({realtimeInput:{text:'[SİSTEM] Yanlış cevap. Kalan hata hakkı: '+(z.h-s.hata)+'. Kısa bir cesaretlendirme yap, cevabı söyleme.'}});
+    }
+  }
+}
+function kzHint(){
+  const s=KZS();if(!s.on||s.bitti)return;const z=KZ_ZOR[s.zor],c=KZ[s.b-1];
+  if(s.ipucu>=z.i){note('İpucu hakkın bitti.');return}
+  if(s.ipucu>=c.h.length)return;
+  s.ipucu++;kzSave(s);kzRender();
+}
+function kzDefter(){
+  const s=KZS();
+  alert('DEFTER\n'+(s.defter.length?s.defter.map(x=>x.b+'. bölüm: '+x.c).join('\n'):'Henüz çözülen bölüm yok.')+'\n\nİZLER\n'+(s.izler.length?s.izler.join('\n'):'Henüz iz yok.'));
+}
+function kzLaunch(){
+  const s=KZS();if(s.bitti)return;s.on=true;s.aktif=true;kzSave(s);
+  S.kzGo=true;S.crit=false;S.storyGo=false;S.ele=false;S.ch='kahya';paint();tIn=tOut='';txt();
+  $('#cp').classList.add('hid');$('#sty').classList.add('hid');kzRender();
+  if(inCtx&&!S.silent){$('#cs').classList.add('hid');S.greet=true;connect()}
+  else{const o=$('#ovp');if(o)o.textContent='Kurtarma modu hazır. Sesi aç.'}
+}
+function kzInit(){
+  try{
+    const z0=KZS();if(z0.on&&z0.aktif&&!z0.bitti&&!S.ele){S.kzGo=true;S.crit=false;S.storyGo=false;S.ch='kahya';paint();kzRender()}
+    $('#kzg').onclick=kzSubmit;$('#kzi').addEventListener('keydown',e=>{if(e.key==='Enter')kzSubmit()});
+    $('#kzt').onclick=kzHint;$('#kzd').onclick=kzDefter;$('#kzx').onclick=()=>$('#kz').classList.add('hid');
+  }catch(e){}
+}
 async function nInit(){if(!LN)return;try{const p=await LN.checkPermissions();if(p.display!=='granted')await LN.requestPermissions()}catch(e){}}
 function nSched(x){if(!LN||!(x.due>Date.now()+1000))return;try{LN.schedule({notifications:[{id:nid(x.id),title:'Jarvis',body:(x.k==='r'?'Zamanlayıcı doldu: ':'Görev zamanı: ')+x.t,schedule:{at:new Date(x.due),allowWhileIdle:true}}]}).catch(()=>{})}catch(e){}}
 function nCancel(id){if(!LN)return;try{LN.cancel({notifications:[{id:nid(id)}]}).catch(()=>{})}catch(e){}}
@@ -753,6 +876,7 @@ function greet(){
   if(S.ele&&!S.silent&&S.ch==='kaos'){eleGreet();return}
   if(S.cutOff&&!S.silent&&!S.crit&&!S.storyGo){S.cutOff=false;send({realtimeInput:{text:'[SİSTEM] Uygulama bir an arka plana gitti ve cevabın yarıda kaldı. Kullanıcı geri döndü: önceki konuşmaya bak, cevabını kısaca, tekrar etmeden tamamla.'}});return}
   S.cutOff=false;
+  if(S.kzGo&&!S.silent&&S.ch==='kahya'){kzGreet();return}
   if(S.crit&&!S.silent&&S.ch==='kahya'){ctGreet();return}
   if(S.storyGo&&!S.silent&&S.ch==='kahya'){stGreet();return}
   if(S.silent){if(rep)note('Tamamlanan görevler:\n'+rep);return}
@@ -814,7 +938,7 @@ async function cam(face){
 $('#cb').onclick=()=>{if(S.cam)stopCam();else $('#cq').classList.toggle('hid')};
 $('#cqx').onclick=()=>$('#cq').classList.add('hid');
 document.querySelectorAll('#cq [data-f]').forEach(b=>b.onclick=()=>{$('#cq').classList.add('hid');cam(b.dataset.f)});
-nInit();resume(true);tasks().forEach(arm);renderT();stInit();ctInit();setInterval(wd,5000);
+nInit();resume(true);tasks().forEach(arm);renderT();stInit();ctInit();kzInit();setInterval(wd,5000);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- uyku modu ---------- */
@@ -881,7 +1005,7 @@ function wake(){
 $('#sb').onclick=goSleep;
 $('#hnt').onchange=e=>sv('uclu_hint',e.target.checked);
 /* ---------- laflar ve kontrol ---------- */
-const VER='21 Ekim · v5';
+const VER='21 Ekim · v6';
 try{const p=localStorage.getItem('uclu_ver');if((p&&p!==VER)||(!p&&localStorage.getItem('uclu_key')))S.updMsg='Güncellendi: '+VER;localStorage.setItem('uclu_ver',VER)}catch(e){}
 function rl(){
   const L=$('#ll'),a=ld('uclu_quotes',[]);L.innerHTML='';
@@ -910,7 +1034,8 @@ function showCards(){
   endSleep();if(S.ws){const w=S.ws;S.ws=null;w.close()}S.ready=false;flush();stopCam();st('KART SEÇ');
   const c=$('#cs');c.innerHTML='';
   for(const k in CH){const b=document.createElement('button');b.className='cd';b.style.setProperty('--k',CH[k].c);b.textContent=CH[k].n;
-    b.onclick=()=>{S.ch=k;paint();tIn=tOut='';txt();c.classList.add('hid');S.greet=true;connect()};c.append(b)}
+    if(k==='cuma'&&kzLocked()){b.classList.add('lk');b.textContent=CH[k].n+' 🔒';b.onclick=()=>note('FRIDAY ele geçirildi. Kurtarma modunu bitirerek onu kurtar.');c.append(b);continue}
+    b.onclick=()=>{S.kzGo=false;S.ch=k;paint();tIn=tOut='';txt();c.classList.add('hid');S.greet=true;connect()};c.append(b)}
   c.classList.remove('hid');
 }
 const PN=[['hp','Geçmiş'],['tp','Görevler'],['pn','Hafıza'],['lp','Laflar'],['kp','Kontrol']],PC={hp:'#hclose',tp:'#tclose',pn:'#pclose',lp:'#lclose',kp:'#kclose'};
