@@ -242,9 +242,10 @@ function connect(){
   const tools=[{functionDeclarations:[{name:'set_reminder',description:'Belirli dakika sonra kullanıcıya sesli hatırlatma yapar.',parameters:{type:'OBJECT',properties:{text:{type:'STRING',description:'Hatırlatılacak şey'},minutes:{type:'NUMBER',description:'Kaç dakika sonra'}},required:['text','minutes']}},{name:'remember',description:'Kullanıcı hakkındaki kalıcı bir bilgiyi (adı gibi) not eder.',parameters:{type:'OBJECT',properties:{note:{type:'STRING'}},required:['note']}},{name:'add_task',description:'Göreve ekler. minutes verilirse o kadar dakika sonra hatırlatır.',parameters:{type:'OBJECT',properties:{title:{type:'STRING'},detail:{type:'STRING'},minutes:{type:'NUMBER'},research:{type:'BOOLEAN',description:'İnternet araştırması gerektiriyorsa true'}},required:['title']}},{name:'complete_task',description:'Başlığı eşleşen görevi bitti yapar.',parameters:{type:'OBJECT',properties:{title:{type:'STRING'}},required:['title']}},{name:'resume_tasks',description:'Duraklatılmış görevleri devam ettirir.'},{name:'get_time',description:'Şu anki saati ve süreli görevlerin kalan süresini verir.'},{name:'sleep_mode',description:'Kullanıcı uyku moduna geçmeni isterse çağır.'},{name:'save_quote',description:'Kullanıcı bir lafı kaydetmeni isterse çağır.',parameters:{type:'OBJECT',properties:{text:{type:'STRING'}},required:['text']}},{name:'get_quotes',description:'Kullanıcının kaydettiği lafları verir.'}]}];
   if(NAT)tools[0].functionDeclarations.push(...ND);
   tools[0].functionDeclarations.push(UI_TOOL);
+  if(S.eo&&S.ch==='kahya')tools[0].functionDeclarations.push(EO_TOOL);
   if(ST().on||CT().on)tools[0].functionDeclarations.push(...STORY_TOOLS);
   if(!S.noSearch)tools.push({googleSearch:{}});
-  ws.onopen=()=>ws.send(JSON.stringify({setup:{model:MODEL,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:(S.ch==='kaos'&&CS().uvoice)||c.v}}}},systemInstruction:{parts:[{text:BASE+(NAT?NBASE:'')+UIBASE+c.s+ctx()+stCtx()+ctCtx()+ulCtx()+frCtx()+kzCtx()+kzFCtx()}]},tools,inputAudioTranscription:{},outputAudioTranscription:{}}}));
+  ws.onopen=()=>ws.send(JSON.stringify({setup:{model:MODEL,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:(S.ch==='kaos'&&CS().uvoice)||c.v}}}},systemInstruction:{parts:[{text:BASE+(NAT?NBASE:'')+UIBASE+c.s+ctx()+stCtx()+ctCtx()+ulCtx()+frCtx()+kzCtx()+kzFCtx()+eoCtx()}]},tools,inputAudioTranscription:{},outputAudioTranscription:{}}}));
   ws.onmessage=async e=>{
     if(S.ws!==ws)return;
     let t=e.data;if(t instanceof Blob)t=await t.text();
@@ -276,6 +277,7 @@ function connect(){
         if(NM[f.name]||f.name==='get_location')res=await nCall(f);
         if(SN[f.name])res=S.crit?ctTool(f):stTool(f);
         if(f.name==='open_screen')res=uiOpen(f.args||{});
+        if(f.name==='eo_puan'){const e=EOS();e.toplam++;if(f.args&&(f.args.dogru===true||f.args.dogru==='true')){e.dogru++;e.puan+=10}sv('uclu_eo',e);eoHud();res='Kaydedildi. Puan '+e.puan}
         }catch(e){res='Başarısız: '+((e&&e.message)||e)}
         rs.push({id:f.id,name:f.name,response:{result:res}});
       }
@@ -593,8 +595,23 @@ function ctFallback(){
   const s=CT();s.nudge=0;s.kararlar++;s.sonSecim=Date.now();ctSave(s);
   stChoices({question:'Nasıl ilerleyelim efendim?',options:['Hızlı ama riskli yol','Yavaş ama güvenli yol','Ultron\'u oyalayıp zaman kazan']});
 }
+/* ---------- EĞLEN VE ÖĞREN ---------- */
+const EOS=()=>Object.assign({puan:0,dogru:0,toplam:0},ld('uclu_eo',{}));
+const EO_TOOL={name:'eo_puan',description:'Kullanıcının verdiği cevabı puanlar. Doğruysa dogru=true, yanlışsa false.',parameters:{type:'OBJECT',properties:{dogru:{type:'BOOLEAN'}},required:['dogru']}};
+function eoCtx(){
+  if(!S.eo||S.ch!=='kahya')return'';
+  return '\nEĞLEN VE ÖĞREN MODU: Bu modda sabırlı ve eğlenceli bir 9. sınıf matematik öğretmenisin. Kullanıcı kitabından sayfa fotoğrafı gönderecek. Fotoğraf gelince: 1) konuyu sade bir dille, günlük hayattan bir benzetmeyle anlat; 2) sayfadaki örneklerden 1-2 tanesini adım adım çöz; 3) sonra sayfadan sırayla soru sor, her seferinde TEK soru, cevabı beklemeden devam etme. Cevap kontrolü: işlemleri adım adım kendin yeniden hesapla, emin değilsen birlikte kontrol edelim de, yanlış cevabı asla doğru diye onaylama, kitabın cevap anahtarıyla karşılaştırmasını öner. Yanlışta ceza yok: önce ipucu ver, sonra çözümü göster. Cevabı değerlendirince eo_puan aracını çağır (doğruysa true, yanlışsa false). Fotoğraftaki yazıyı okuyamazsan uydurma, netleştirmesini iste. Konuşmaların kısa olsun (2-4 cümle). Matematik dışı bir şey isterse kısaca yardım et ve derse dön.';
+}
+function eoHud(){const h=$('#hud');if(!h)return;const e=EOS();h.classList.remove('hid');$('#hudt').textContent='Eğlen ve Öğren · Puan '+e.puan+' · '+e.dogru+'/'+e.toplam+' doğru';$('#hudb').classList.add('hid')}
+function eoLaunch(){
+  S.eo=true;S.kzGo=false;S.crit=false;S.storyGo=false;S.ch='kahya';paint();tIn=tOut='';txt();$('#cp').classList.add('hid');eoHud();
+  if(inCtx&&!S.silent){$('#cs').classList.add('hid');S.greet=true;connect()}
+  else{const o=$('#ovp');if(o)o.textContent='Eğlen ve Öğren hazır. Sesi aç, sonra JARVIS kartını seç.'}
+}
+function eoStop(){S.eo=false;ctHud();$('#cp').classList.add('hid');if(inCtx&&!S.silent){S.greet=true;connect()}}
 function ctHud(){
   const h=$('#hud');if(!h)return;
+  if(S.eo){eoHud();return}
   const s=CT(),on=!!(S.crit&&s.on&&s.aktif&&s.faz==='normal');
   h.classList.toggle('hid',!on);if(!on)return;
   const n=ctNeed(s);
@@ -688,6 +705,8 @@ function cpRender(){
     if(!z.on||z.bitti)['normal','zor','mega'].forEach(k=>bt(KZ_ZOR[k].n+(z.zor===k?' ✓':''),()=>{const t=KZS();t.zor=k;kzSave(t);cpRender()},true));
     if(!z.bitti)bt(z.on?'Devam et':'Kurtarma modunu başlat',kzLaunch);
     if(z.on||z.bitti)bt('Kurtarma modunu sıfırla',()=>{if(!confirm('Kurtarma modu sıfırlansın mı?'))return;try{localStorage.removeItem('uclu_kurtar')}catch(e){}S.kzGo=false;kzRender();cpRender()},true);
+      ln('b','Eğlen ve öğren');ln('p','9. sınıf matematik: kitabından sayfa fotoğrafı gönder, Jarvis anlatsın ve soru sorsun.');
+    bt(S.eo?'Modu kapat':'Eğlen ve öğren başlat',()=>{S.eo?eoStop():eoLaunch()});
   }else if(S.ch==='kaos'){
     const c=CS();
     const ck=(ad,key)=>{const l=document.createElement('label'),i=document.createElement('input');l.className='ck';i.type='checkbox';i.checked=!!c[key];i.onchange=()=>{const n=CS();n[key]=i.checked;sv('uclu_cs',n)};l.append(i,document.createTextNode(' '+ad));P.append(l)};
@@ -876,6 +895,7 @@ function greet(){
   if(S.ele&&!S.silent&&S.ch==='kaos'){eleGreet();return}
   if(S.cutOff&&!S.silent&&!S.crit&&!S.storyGo){S.cutOff=false;send({realtimeInput:{text:'[SİSTEM] Uygulama bir an arka plana gitti ve cevabın yarıda kaldı. Kullanıcı geri döndü: önceki konuşmaya bak, cevabını kısaca, tekrar etmeden tamamla.'}});return}
   S.cutOff=false;
+  if(S.eo&&!S.silent&&S.ch==='kahya'){send({realtimeInput:{text:'[SİSTEM] Eğlen ve Öğren modu başladı. Bu mesajda normal selamlama kuralının dışına çık: kısaca hoş geldin de ve kitabından bir sayfanın fotoğrafını göndermesini iste.'}});return}
   if(S.kzGo&&!S.silent&&S.ch==='kahya'){kzGreet();return}
   if(S.crit&&!S.silent&&S.ch==='kahya'){ctGreet();return}
   if(S.storyGo&&!S.silent&&S.ch==='kahya'){stGreet();return}
@@ -1005,7 +1025,7 @@ function wake(){
 $('#sb').onclick=goSleep;
 $('#hnt').onchange=e=>sv('uclu_hint',e.target.checked);
 /* ---------- laflar ve kontrol ---------- */
-const VER='21 Ekim · v6';
+const VER='21 Ekim · v7';
 try{const p=localStorage.getItem('uclu_ver');if((p&&p!==VER)||(!p&&localStorage.getItem('uclu_key')))S.updMsg='Güncellendi: '+VER;localStorage.setItem('uclu_ver',VER)}catch(e){}
 function rl(){
   const L=$('#ll'),a=ld('uclu_quotes',[]);L.innerHTML='';
